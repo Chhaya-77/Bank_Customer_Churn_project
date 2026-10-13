@@ -1,0 +1,50 @@
+{
+  "numerical_features": [
+    "CreditScore",
+    "Age",
+    "Tenure",
+    "Balance",
+    "NumOfProducts",
+    "HasCrCard",
+    "IsActiveMember",
+    "EstimatedSalary",
+    "BalanceSalaryRatio",
+    "ProductDensity",
+    "EngagementProductInteraction",
+    "CardActiveInteraction",
+    "AgeTenureRatio",
+    "AgeInactiveInteraction",
+    "ZeroBalance",
+    "CreditScoreAgeRatio",
+    "MultiProductHighRisk"
+  ],
+  "categorical_features": [
+    "Geography",
+    "Gender"
+  ],
+  "transformed_feature_names": [
+    "CreditScore",
+    "Age",
+    "Tenure",
+    "Balance",
+    "NumOfProducts",
+    "HasCrCard",
+    "IsActiveMember",
+    "EstimatedSalary",
+    "BalanceSalaryRatio",
+    "ProductDensity",
+    "EngagementProductInteraction",
+    "CardActiveInteraction",
+    "AgeTenureRatio",
+    "AgeInactiveInteraction",
+    "ZeroBalance",
+    "CreditScoreAgeRatio",
+    "MultiProductHighRisk",
+    "Geography_Germany",
+    "Geography_Spain",
+    "Gender_Male"
+  ],
+  "champion_model_name": "LightGBM",
+  "optimal_threshold": 0.6028420881694259,
+  "optimal_f1": 0.6438679244783823
+}

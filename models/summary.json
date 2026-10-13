@@ -1,0 +1,398 @@
+{
+  "model_name": "LightGBM",
+  "test_tuned_threshold": [
+    {
+      "Model": "LightGBM",
+      "Threshold": 0.603,
+      "Accuracy": 0.807,
+      "Precision": 0.517,
+      "Recall": 0.735,
+      "F1": 0.607,
+      "ROC-AUC": 0.865
+    },
+    {
+      "Model": "XGBoost",
+      "Threshold": 0.64,
+      "Accuracy": 0.808,
+      "Precision": 0.52,
+      "Recall": 0.732,
+      "F1": 0.608,
+      "ROC-AUC": 0.865
+    },
+    {
+      "Model": "Random Forest",
+      "Threshold": 0.61,
+      "Accuracy": 0.824,
+      "Precision": 0.553,
+      "Recall": 0.695,
+      "F1": 0.616,
+      "ROC-AUC": 0.861
+    },
+    {
+      "Model": "Gradient Boosting",
+      "Threshold": 0.343,
+      "Accuracy": 0.866,
+      "Precision": 0.772,
+      "Recall": 0.482,
+      "F1": 0.593,
+      "ROC-AUC": 0.859
+    },
+    {
+      "Model": "Decision Tree",
+      "Threshold": 0.626,
+      "Accuracy": 0.754,
+      "Precision": 0.439,
+      "Recall": 0.767,
+      "F1": 0.559,
+      "ROC-AUC": 0.842
+    },
+    {
+      "Model": "Logistic Regression",
+      "Threshold": 0.646,
+      "Accuracy": 0.773,
+      "Precision": 0.462,
+      "Recall": 0.725,
+      "F1": 0.565,
+      "ROC-AUC": 0.84
+    }
+  ],
+  "cv": {
+    "LightGBM": {
+      "auc": 0.8587,
+      "std": 0.0112
+    },
+    "XGBoost": {
+      "auc": 0.8631,
+      "std": 0.0108
+    },
+    "Random Forest": {
+      "auc": 0.8557,
+      "std": 0.0099
+    },
+    "Gradient Boosting": {
+      "auc": 0.858,
+      "std": 0.0109
+    },
+    "Decision Tree": {
+      "auc": 0.8366,
+      "std": 0.0101
+    },
+    "Logistic Regression": {
+      "auc": 0.8386,
+      "std": 0.0113
+    }
+  },
+  "threshold_table": [
+    {
+      "Threshold": 0.1,
+      "Precision": 0.251,
+      "Recall": 0.978,
+      "F1": 0.4,
+      "Flagged": 1585,
+      "FalseAlarms": 1187,
+      "Missed": 9
+    },
+    {
+      "Threshold": 0.2,
+      "Precision": 0.315,
+      "Recall": 0.929,
+      "F1": 0.471,
+      "Flagged": 1199,
+      "FalseAlarms": 821,
+      "Missed": 29
+    },
+    {
+      "Threshold": 0.25,
+      "Precision": 0.342,
+      "Recall": 0.909,
+      "F1": 0.497,
+      "Flagged": 1083,
+      "FalseAlarms": 713,
+      "Missed": 37
+    },
+    {
+      "Threshold": 0.3,
+      "Precision": 0.379,
+      "Recall": 0.88,
+      "F1": 0.53,
+      "Flagged": 945,
+      "FalseAlarms": 587,
+      "Missed": 49
+    },
+    {
+      "Threshold": 0.35,
+      "Precision": 0.41,
+      "Recall": 0.848,
+      "F1": 0.553,
+      "Flagged": 841,
+      "FalseAlarms": 496,
+      "Missed": 62
+    },
+    {
+      "Threshold": 0.4,
+      "Precision": 0.444,
+      "Recall": 0.813,
+      "F1": 0.574,
+      "Flagged": 746,
+      "FalseAlarms": 415,
+      "Missed": 76
+    },
+    {
+      "Threshold": 0.45,
+      "Precision": 0.475,
+      "Recall": 0.779,
+      "F1": 0.59,
+      "Flagged": 667,
+      "FalseAlarms": 350,
+      "Missed": 90
+    },
+    {
+      "Threshold": 0.5,
+      "Precision": 0.517,
+      "Recall": 0.735,
+      "F1": 0.607,
+      "Flagged": 578,
+      "FalseAlarms": 279,
+      "Missed": 108
+    },
+    {
+      "Threshold": 0.55,
+      "Precision": 0.556,
+      "Recall": 0.705,
+      "F1": 0.622,
+      "Flagged": 516,
+      "FalseAlarms": 229,
+      "Missed": 120
+    },
+    {
+      "Threshold": 0.6,
+      "Precision": 0.611,
+      "Recall": 0.671,
+      "F1": 0.639,
+      "Flagged": 447,
+      "FalseAlarms": 174,
+      "Missed": 134
+    },
+    {
+      "Threshold": 0.65,
+      "Precision": 0.656,
+      "Recall": 0.609,
+      "F1": 0.632,
+      "Flagged": 378,
+      "FalseAlarms": 130,
+      "Missed": 159
+    },
+    {
+      "Threshold": 0.7,
+      "Precision": 0.707,
+      "Recall": 0.545,
+      "F1": 0.616,
+      "Flagged": 314,
+      "FalseAlarms": 92,
+      "Missed": 185
+    },
+    {
+      "Threshold": 0.75,
+      "Precision": 0.758,
+      "Recall": 0.491,
+      "F1": 0.596,
+      "Flagged": 264,
+      "FalseAlarms": 64,
+      "Missed": 207
+    },
+    {
+      "Threshold": 0.8,
+      "Precision": 0.824,
+      "Recall": 0.425,
+      "F1": 0.561,
+      "Flagged": 210,
+      "FalseAlarms": 37,
+      "Missed": 234
+    }
+  ],
+  "deciles": [
+    {
+      "decile": 1,
+      "customers": 200,
+      "churners": 166,
+      "churn_rate": 0.83,
+      "cum_capture": 0.40786240786240785,
+      "lift": 4.078624078624078
+    },
+    {
+      "decile": 2,
+      "customers": 200,
+      "churners": 89,
+      "churn_rate": 0.445,
+      "cum_capture": 0.6265356265356266,
+      "lift": 2.1867321867321867
+    },
+    {
+      "decile": 3,
+      "customers": 200,
+      "churners": 45,
+      "churn_rate": 0.225,
+      "cum_capture": 0.7371007371007371,
+      "lift": 1.1056511056511058
+    },
+    {
+      "decile": 4,
+      "customers": 200,
+      "churners": 40,
+      "churn_rate": 0.2,
+      "cum_capture": 0.8353808353808354,
+      "lift": 0.9828009828009829
+    },
+    {
+      "decile": 5,
+      "customers": 200,
+      "churners": 21,
+      "churn_rate": 0.105,
+      "cum_capture": 0.8869778869778869,
+      "lift": 0.515970515970516
+    },
+    {
+      "decile": 6,
+      "customers": 200,
+      "churners": 17,
+      "churn_rate": 0.085,
+      "cum_capture": 0.9287469287469288,
+      "lift": 0.41769041769041776
+    },
+    {
+      "decile": 7,
+      "customers": 200,
+      "churners": 9,
+      "churn_rate": 0.045,
+      "cum_capture": 0.9508599508599509,
+      "lift": 0.22113022113022113
+    },
+    {
+      "decile": 8,
+      "customers": 200,
+      "churners": 11,
+      "churn_rate": 0.055,
+      "cum_capture": 0.9778869778869779,
+      "lift": 0.2702702702702703
+    },
+    {
+      "decile": 9,
+      "customers": 200,
+      "churners": 6,
+      "churn_rate": 0.03,
+      "cum_capture": 0.9926289926289926,
+      "lift": 0.14742014742014742
+    },
+    {
+      "decile": 10,
+      "customers": 200,
+      "churners": 3,
+      "churn_rate": 0.015,
+      "cum_capture": 1.0,
+      "lift": 0.07371007371007371
+    }
+  ],
+  "lr_coefficients": {
+    "CreditScore": 0.10049601912639347,
+    "Age": 0.18940673659242968,
+    "Tenure": -0.022399097855126074,
+    "Balance": 0.10612153895733045,
+    "NumOfProducts": -0.98054115984841,
+    "HasCrCard": 0.02458671168689362,
+    "IsActiveMember": 1.009448039614026,
+    "EstimatedSalary": 0.0370736994093926,
+    "BalanceSalaryRatio": 0.11793196732347086,
+    "ProductDensity": 0.11319670802038673,
+    "EngagementProductInteraction": 0.21988993535330545,
+    "CardActiveInteraction": -0.1606928116458066,
+    "AgeTenureRatio": 0.08287413609474757,
+    "AgeInactiveInteraction": 1.4961520424138068,
+    "ZeroBalance": 0.11008384091827102,
+    "CreditScoreAgeRatio": -0.3918579098350392,
+    "MultiProductHighRisk": 1.0921614692944253,
+    "Geography_Germany": 0.9757221046599642,
+    "Geography_Spain": 0.0993274657905657,
+    "Gender_Male": -0.552712050094934
+  },
+  "shap_importance": {
+    "NumOfProducts": 0.7648748329143171,
+    "Age": 0.5531302805074657,
+    "Gender_Male": 0.2862985848408004,
+    "AgeInactiveInteraction": 0.2830124797162422,
+    "Geography_Germany": 0.1698465862259612,
+    "Balance": 0.1622979109045607,
+    "BalanceSalaryRatio": 0.1436882598764061,
+    "CreditScoreAgeRatio": 0.129467387186196,
+    "EstimatedSalary": 0.1166453573994326,
+    "AgeTenureRatio": 0.1025765488868054,
+    "CreditScore": 0.080867149812584,
+    "EngagementProductInteraction": 0.0808103241739318,
+    "CardActiveInteraction": 0.0686922235937411,
+    "ProductDensity": 0.0368546246451203,
+    "MultiProductHighRisk": 0.0342864932452897,
+    "Tenure": 0.0170421201422386,
+    "Geography_Spain": 0.0145227145967407,
+    "IsActiveMember": 0.0112574038155057,
+    "ZeroBalance": 0.0086562974992285,
+    "HasCrCard": 0.0054854666087806
+  },
+  "perm_importance": {
+    "NumOfProducts": 0.7648748329143171,
+    "Age": 0.5531302805074657,
+    "Gender_Male": 0.2862985848408004,
+    "AgeInactiveInteraction": 0.2830124797162422,
+    "Geography_Germany": 0.1698465862259612,
+    "Balance": 0.1622979109045607,
+    "BalanceSalaryRatio": 0.1436882598764061,
+    "CreditScoreAgeRatio": 0.129467387186196,
+    "EstimatedSalary": 0.1166453573994326,
+    "AgeTenureRatio": 0.1025765488868054,
+    "CreditScore": 0.080867149812584,
+    "EngagementProductInteraction": 0.0808103241739318,
+    "CardActiveInteraction": 0.0686922235937411,
+    "ProductDensity": 0.0368546246451203,
+    "MultiProductHighRisk": 0.0342864932452897,
+    "Tenure": 0.0170421201422386,
+    "Geography_Spain": 0.0145227145967407,
+    "IsActiveMember": 0.0112574038155057,
+    "ZeroBalance": 0.0086562974992285,
+    "HasCrCard": 0.0054854666087806
+  },
+  "scenarios": [
+    {
+      "Scenario": "Re-activate inactive members (IsActiveMember -> 1)",
+      "Before": 0.355202602387564,
+      "After": 0.3534256259674449,
+      "Change (pp)": -4.8,
+      "Expected churners avoided": 185
+    },
+    {
+      "Scenario": "Move 1-product customers to 2 products",
+      "Before": 0.355202602387564,
+      "After": 0.2670743764199822,
+      "Change (pp)": -6.2,
+      "Expected churners avoided": 310
+    },
+    {
+      "Scenario": "Move 3-4 product customers to 2 products",
+      "Before": 0.355202602387564,
+      "After": 0.3407485212758017,
+      "Change (pp)": -2.4,
+      "Expected churners avoided": 118
+    },
+    {
+      "Scenario": "Activate German customer segment",
+      "Before": 0.355202602387564,
+      "After": 0.3545408948773687,
+      "Change (pp)": -1.5,
+      "Expected churners avoided": 72
+    },
+    {
+      "Scenario": "Activate senior customers (Age >= 45)",
+      "Before": 0.355202602387564,
+      "After": 0.35512648594623714,
+      "Change (pp)": -2.1,
+      "Expected churners avoided": 95
+    }
+  ]
+}
