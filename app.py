@@ -185,22 +185,30 @@ html, body, [class*="css"] {
     font-family: 'JetBrains Mono', monospace;
     line-height: 1.15;
 }
-/* Tabs */
+/* Tabs - Responsive & Horizontal Scrolling */
 .stTabs [data-baseweb="tab-list"] {
-    gap: 8px;
+    gap: 6px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     padding-bottom: 6px;
     margin-bottom: 18px;
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+}
+.stTabs [data-baseweb="tab-list"]::-webkit-scrollbar {
+    height: 3px;
 }
 .stTabs [data-baseweb="tab"] {
-    height: 42px;
-    white-space: pre-wrap;
+    height: 38px;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
     background-color: rgba(17, 24, 39, 0.65);
     border-radius: 8px 8px 0px 0px;
-    padding: 8px 18px;
+    padding: 6px 14px;
     color: #94A3B8;
     font-weight: 600;
-    font-size: 13.5px;
+    font-size: 13px;
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-bottom: none;
     transition: all 0.2s ease-in-out;
@@ -427,6 +435,52 @@ div[data-testid="stMetric"]:hover {
     line-height: 1.5;
 }
 
+/* Responsive Grid & Auto-Stacking for Half-Screen, Tablets & Mobile */
+@media (max-width: 992px) {
+    div[data-testid="stHorizontalBlock"] {
+        flex-wrap: wrap !important;
+        gap: 14px !important;
+    }
+    div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
+        min-width: min(100%, 340px) !important;
+        flex: 1 1 340px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
+        min-width: 100% !important;
+        flex: 1 1 100% !important;
+    }
+    .block-container {
+        padding-left: 0.8rem !important;
+        padding-right: 0.8rem !important;
+        padding-top: 0.8rem !important;
+    }
+    .hero-banner {
+        padding: 12px 14px !important;
+    }
+    .hero-chips-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 6px !important;
+    }
+    .hero-chip {
+        padding: 6px 8px !important;
+    }
+    .hero-chip-val {
+        font-size: 14px !important;
+    }
+    .exec-kpi-card {
+        padding: 12px 14px !important;
+    }
+    .exec-kpi-card-value {
+        font-size: 22px !important;
+    }
+    .js-plotly-plot .plotly .modebar {
+        display: none !important;
+    }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -622,8 +676,8 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 tabs = st.tabs([
-    "🎯 Risk Calculator & Portfolio Decomposition",
-    "📊 Probability Distribution & Portfolio Analytics",
+    "🎯 Risk Calculator",
+    "📊 Portfolio Analytics",
     "🔍 Feature Importance",
     "🧪 What-If Simulator",
     "📁 Portfolio Scoring",
@@ -1228,16 +1282,16 @@ with tabs[2]:
             textfont=dict(color=TEXT_LIGHT, size=10, family="JetBrains Mono")
         ))
         fig_sh.update_layout(
-            title="Global Mean |SHAP Value| (Impact on Prediction)",
+            title=dict(text="Global Mean |SHAP Value| (Impact on Prediction)", font=dict(size=12.5, color=TEXT_LIGHT)),
             template="plotly_dark",
             paper_bgcolor="#0B0F19",
             plot_bgcolor="#0B0F19",
             height=440,
-            margin=dict(l=10, r=20, t=40, b=20),
+            margin=dict(l=10, r=25, t=50, b=25),
             xaxis=dict(gridcolor="#1F2937", title="Mean |SHAP|"),
             yaxis=dict(gridcolor="rgba(0,0,0,0)")
         )
-        st.plotly_chart(fig_sh, use_container_width=True)
+        st.plotly_chart(fig_sh, use_container_width=True, config={"displayModeBar": "hover", "displaylogo": False})
 
     with col_pe:
         fig_pe = go.Figure(go.Bar(
@@ -1250,16 +1304,16 @@ with tabs[2]:
             textfont=dict(color=TEXT_LIGHT, size=10, family="JetBrains Mono")
         ))
         fig_pe.update_layout(
-            title="Permutation Importance (Mean AUC Drop)",
+            title=dict(text="Permutation Importance (Mean AUC Drop)", font=dict(size=12.5, color=TEXT_LIGHT)),
             template="plotly_dark",
             paper_bgcolor="#0B0F19",
             plot_bgcolor="#0B0F19",
             height=440,
-            margin=dict(l=10, r=20, t=40, b=20),
+            margin=dict(l=10, r=25, t=50, b=25),
             xaxis=dict(gridcolor="#1F2937", title="Δ AUC on Shuffle"),
             yaxis=dict(gridcolor="rgba(0,0,0,0)")
         )
-        st.plotly_chart(fig_pe, use_container_width=True)
+        st.plotly_chart(fig_pe, use_container_width=True, config={"displayModeBar": "hover", "displaylogo": False})
 
     st.write("")
     st.markdown("### 🏛️ Econometric Direction of Effect (Logistic Odds Ratios: OR = exp(β))")
