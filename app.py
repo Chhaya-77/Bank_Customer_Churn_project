@@ -75,8 +75,13 @@ html, body, [class*="css"] {
     background: #334155;
 }
 
+header[data-testid="stHeader"] {
+    background: rgba(11, 15, 25, 0.85) !important;
+    backdrop-filter: blur(8px) !important;
+}
+
 .block-container {
-    padding-top: 1.2rem;
+    padding-top: 4.8rem !important;
     padding-bottom: 3rem;
     max-width: 100% !important;
 }
@@ -86,7 +91,8 @@ html, body, [class*="css"] {
     background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(17, 24, 39, 0.90) 100%);
     border: 1px solid rgba(56, 189, 248, 0.25);
     border-radius: 12px;
-    padding: 14px 18px;
+    padding: 16px 20px;
+    margin-top: 4px;
     margin-bottom: 18px;
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
     display: flex;
@@ -95,7 +101,6 @@ html, body, [class*="css"] {
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
-    overflow: hidden;
 }
 .hero-header-line {
     display: flex;
@@ -455,7 +460,7 @@ div[data-testid="stMetric"]:hover {
     .block-container {
         padding-left: 0.8rem !important;
         padding-right: 0.8rem !important;
-        padding-top: 0.8rem !important;
+        padding-top: 4.8rem !important;
     }
     .hero-banner {
         padding: 12px 14px !important;
