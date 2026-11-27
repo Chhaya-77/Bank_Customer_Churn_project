@@ -1,14 +1,7 @@
 """
-Bank Customer Churn Intelligence - Advanced Data Science & Risk Analytics System
-European Retail Banking Churn Early Warning System & Proactive Retention Engine
-Modules:
-  (1) Risk calculator & Power BI Decomposition Bridge
-  (2) Power BI Executive Analytics, Scorecard Validation & Seaborn Distributions
-  (3) Global Feature Importance & Market Sensitivity Trading Terminal
-  (4) What-if Scenario Simulator & Dynamic Stress Test Desk
-  (5) Enterprise Portfolio Batch Scoring & Capital Flight Matrix
-  (6) Model Performance & Regulatory Evaluation
-Run:  streamlit run app.py
+Bank Customer Churn Intelligence Dashboard
+Streamlit app for customer churn prediction, portfolio risk analytics, and scenario simulation.
+Run: streamlit run app.py
 """
 
 import json
@@ -30,7 +23,7 @@ import features as F
 
 ROOT = Path(__file__).resolve().parent
 
-# Institutional Quantitative Finance / High-Tech Palette
+# Color palette
 BG_DARK = "#0B0F19"
 SURFACE_DARK = "#111827"
 CARD_BG = "rgba(17, 24, 39, 0.85)"
@@ -50,13 +43,13 @@ TEXT_MUTED = "#94A3B8"
 TEXT_LIGHT = "#F8FAFC"
 
 st.set_page_config(
-    page_title="Bank Churn Intelligence | Enterprise Risk Engine",
+    page_title="Bank Churn Intelligence",
     page_icon="🏦",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# Custom High-End Styling & Power BI Themes
+# Styling
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
@@ -66,7 +59,7 @@ html, body, [class*="css"] {
     color: #F8FAFC;
 }
 
-/* Custom Sleek Scrollbar */
+/* Scrollbar */
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -88,7 +81,7 @@ html, body, [class*="css"] {
     max-width: 100% !important;
 }
 
-/* Hero Executive Banner - Fully Fluid & Responsive */
+/* Hero banner */
 .hero-banner {
     background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(17, 24, 39, 0.90) 100%);
     border: 1px solid rgba(56, 189, 248, 0.25);
@@ -192,7 +185,7 @@ html, body, [class*="css"] {
     font-family: 'JetBrains Mono', monospace;
     line-height: 1.15;
 }
-/* Modern Tabs Styling */
+/* Tabs */
 .stTabs [data-baseweb="tab-list"] {
     gap: 8px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -224,7 +217,7 @@ html, body, [class*="css"] {
     background-color: rgba(255, 255, 255, 0.06);
 }
 
-/* Native Metrics Styling */
+/* Metrics */
 div[data-testid="stMetric"] {
     background: #111827;
     border: 1px solid #1F2937;
@@ -299,7 +292,7 @@ div[data-testid="stMetric"]:hover {
     font-size: 12px;
 }
 
-/* Authentic Executive Metric Cards */
+/* Metric cards */
 .exec-kpi-card {
     background: #111827;
     border-radius: 10px;
@@ -367,7 +360,7 @@ div[data-testid="stMetric"]:hover {
     font-weight: 700;
 }
 
-/* Modern Card Box Container */
+/* Card container */
 .chart-box {
     background: #111827;
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -409,7 +402,7 @@ div[data-testid="stMetric"]:hover {
     letter-spacing: 0.3px;
 }
 
-/* Sidebar Section Headers */
+/* Sidebar */
 .sidebar-section-hdr {
     font-size: 11.5px;
     font-weight: 700;
@@ -424,7 +417,7 @@ div[data-testid="stMetric"]:hover {
     margin-bottom: 10px;
 }
 
-/* Sidebar Footer */
+/* Sidebar footer */
 .sidebar-footer {
     margin-top: 24px;
     padding: 14px 10px 8px 10px;
@@ -438,7 +431,7 @@ div[data-testid="stMetric"]:hover {
 """, unsafe_allow_html=True)
 
 
-# ------------------------------------------------------------------ Loading Artifacts
+# Load artifacts
 @st.cache_resource
 def load_artifacts():
     art = joblib.load(ROOT / "models" / "churn_model.joblib")
@@ -464,7 +457,7 @@ TIERS = art["tiers"]
 LOW_T, HIGH_T = TIERS["Low"][1], TIERS["Medium"][1]
 TIER_COLOR = {"Low": EMERALD, "Medium": AMBER, "High": CORAL}
 
-# Pre-calculate rigorous statistical scorecard metrics
+# Scorecard metrics
 _p_churners = PORT.loc[PORT.actual == 1, "p_churn"]
 _p_retained = PORT.loc[PORT.actual == 0, "p_churn"]
 KS_STAT, KS_PVAL = stats.ks_2samp(_p_churners, _p_retained)
@@ -551,7 +544,7 @@ def action_for(p, row):
     return head, tips
 
 
-# ------------------------------------------------------------------ Sidebar: Customer Profile
+# Sidebar: Customer Profile
 st.sidebar.markdown("### 🏦 Customer Profile")
 st.sidebar.caption("Dynamic parametric scoring engine. Every live desk, sensitivity curve, and scenario updates immediately upon change.")
 
@@ -594,7 +587,7 @@ base = pd.DataFrame([c])
 p_base = float(score(base)[0])
 flag = p_base >= thr
 
-# ------------------------------------------------------------------ Executive Hero Banner
+# Hero Banner
 st.markdown(f"""
 <div class="hero-banner">
     <div class="hero-header-line">
@@ -638,9 +631,9 @@ tabs = st.tabs([
 ])
 
 
-# ================================================================== TAB 1 : Risk Calculator & PBI Decomposition
+# ================================================================== Tab 1: Risk Calculator
 with tabs[0]:
-    # Customer Attribute Badge Ribbon
+    # Customer attributes
     geo_flag = {"Germany": "🇩🇪 Germany", "France": "🇫🇷 France", "Spain": "🇪🇸 Spain"}.get(c["Geography"], c["Geography"])
     st.markdown(f"""
     <div style="margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 4px;">
@@ -656,7 +649,7 @@ with tabs[0]:
     </div>
     """, unsafe_allow_html=True)
 
-    # ROW 1: Executive Churn Assessment (Two Balanced Columns)
+    # Row 1: Churn assessment
     r1_col1, r1_col2 = st.columns([1, 1.15])
     with r1_col1:
         st.plotly_chart(gauge(p_base, thr), use_container_width=True)
@@ -675,7 +668,7 @@ with tabs[0]:
         m2.metric("Portfolio Percentile", f"Top {100 - pct:.0f}%", f"Riskier than {pct:.0f}% of cohort")
 
     with r1_col2:
-        # Financial Exposure Modeling
+        # Financial exposure
         ltv_est = c["Balance"] * 0.08 + (c["EstimatedSalary"] * 0.04) + 1200.0
         retention_budget = ltv_est * p_base * 0.12
         f1, f2 = st.columns(2)
@@ -693,7 +686,7 @@ with tabs[0]:
         """, unsafe_allow_html=True)
 
     st.write("")
-    # ROW 2: Deep-Dive Explainability & Behavioral Footprint (Two Balanced Columns)
+    # Row 2: Explainability
     st.markdown("---")
     r2_col1, r2_col2 = st.columns([1.1, 1])
     with r2_col1:
@@ -786,7 +779,7 @@ with tabs[0]:
         )
         st.plotly_chart(fig_radar, use_container_width=True)
 
-    # ROW 3: Local Feature Attribution
+    # Row 3: Feature attribution
     st.write("")
     st.markdown("#### 🔍 Individual Risk Drivers & Feature Attribution")
     try:
@@ -821,14 +814,12 @@ with tabs[0]:
         st.warning(f"SHAP explanation engine unavailable: ({e}).")
 
 
-# ================================================================== TAB 2 : Probability Distribution & PBI Analytics
+# ================================================================== Tab 2: Probability Distribution
 with tabs[1]:
     st.markdown("### 🏛️ Executive Portfolio Risk Intelligence & Scorecard Validation")
     st.caption("Comprehensive risk analytics suite evaluating balance-sheet capital exposure and model discrimination.")
     
-    # -------------------------------------------------------------
-    # Power BI Multi-Row KPI Ribbon
-    # -------------------------------------------------------------
+    # KPI Ribbon
     total_port_bal = float(RAW_DATA["Balance"].sum())
     flight_risk_bal = float(RAW_DATA.loc[PORT["p_churn"] >= thr, "Balance"].sum())
     top_decile_lift = SUMM["deciles"][0]["lift"]
@@ -868,9 +859,7 @@ with tabs[1]:
         """, unsafe_allow_html=True)
 
     st.write("")
-    # -------------------------------------------------------------
-    # Power BI Core Visuals Grid (Side-by-Side: Combo Bar/Line & Lifecycle Pipeline)
-    # -------------------------------------------------------------
+    # Segment Exposure & Lifecycle Pipeline
     c_geo, c_pipe = st.columns([1.18, 1])
     with c_geo:
         c_gh1, c_gh2 = st.columns([1.5, 1.5])
@@ -910,7 +899,7 @@ with tabs[1]:
             churn_rates.append(float(sub["p_churn"].mean()) * 100)
             acct_counts.append(len(sub))
 
-        # Executive Metric Cards directly above the visual for instant understanding
+        # Segment metrics
         card_cols = st.columns(len(dim_order))
         for idx, (col_k, lbl, tot_b, rsk_b, cr, cnt) in enumerate(zip(card_cols, dim_labels, tot_bals, risk_bals, churn_rates, acct_counts)):
             with col_k:
@@ -925,10 +914,9 @@ with tabs[1]:
                 </div>
                 """, unsafe_allow_html=True)
 
-        # Clear, Intuitive Grouped Bar Chart comparing Total Capital vs Capital at Churn Risk
         fig_clear = go.Figure()
 
-        # Bar 1: Total Segment Deposits (Corporate Blue)
+        # Bar 1: Total Segment Deposits
         fig_clear.add_trace(go.Bar(
             name="Total Deposits (€M)",
             y=dim_labels[::-1],
@@ -946,7 +934,7 @@ with tabs[1]:
             hovertemplate="<b>%{y}</b><br>Total Deposits: €%{x:.1f}M<extra></extra>"
         ))
 
-        # Bar 2: High-Risk Capital at Stake (Crimson Alert)
+        # Bar 2: High-Risk Capital at Stake
         fig_clear.add_trace(go.Bar(
             name=f"At-Risk Capital (p ≥ {thr:.0%})",
             y=dim_labels[::-1],
@@ -1017,7 +1005,7 @@ with tabs[1]:
         ]
         pipe_colors = ["#0284C7", "#0ea5e9", "#0D9488", "#D97706", "#BE123C"]
         
-        # Horizontal Stepped Pipeline Visual
+        # Pipeline visual
         fig_pipe = go.Figure()
         fig_pipe.add_trace(go.Bar(
             y=pipe_stages[::-1],
@@ -1058,9 +1046,7 @@ with tabs[1]:
         st.caption("Tracing customer lifecycle progression: account volumes, deposit capital (€M), and retention conversion share.")
 
     st.write("")
-    # -------------------------------------------------------------
-    # Matrix Visual with Conditional Formatting
-    # -------------------------------------------------------------
+    # Matrix heatmap
     st.markdown("#### 🏛️ Cross-Tabulation Risk Matrix (Geography × Products)")
     st.caption("Multi-dimensional matrix with in-cell conditional formatting data bars and risk color gradients.")
 
@@ -1091,9 +1077,7 @@ with tabs[1]:
     st.dataframe(styled_pbi_matrix, use_container_width=True)
 
     st.write("")
-    # -------------------------------------------------------------
-    # Advanced Data Science Statistical Visuals (Seaborn & Matplotlib)
-    # -------------------------------------------------------------
+    # Statistical distributions
     st.markdown("#### 🔬 Advanced Econometric Distribution & Scorecard Discrimination")
     st.caption("Publication-grade statistical modeling with empirical rugs, 95% Bayesian intervals, and Kolmogorov-Smirnov separation.")
 
@@ -1109,7 +1093,7 @@ with tabs[1]:
 
     col_sns1, col_sns2 = st.columns(2)
     with col_sns1:
-        # Seaborn KDE & Rug Plot (High Resolution)
+        # KDE and rug plot
         fig_kde, ax_kde = plt.subplots(figsize=(6.5, 4.4), facecolor="#0B0F19", dpi=180)
         ax_kde.set_facecolor("#0B0F19")
         sns.kdeplot(data=PORT.loc[PORT.actual == 0, "p_churn"], ax=ax_kde, color="#00E5FF", fill=True, alpha=0.35, linewidth=2.5, label="Retained Cohort (0)")
@@ -1131,7 +1115,7 @@ with tabs[1]:
         plt.close(fig_kde)
 
     with col_sns2:
-        # Matplotlib Cumulative KS Discrimination Curve (High Resolution)
+        # Cumulative KS curve
         fig_ks_mpl, ax_ks = plt.subplots(figsize=(6.5, 4.4), facecolor="#0B0F19", dpi=180)
         ax_ks.set_facecolor("#0B0F19")
         ax_ks.plot(eval_grid, ecdf_ret, color="#00E5FF", linewidth=2.8, label="Retained ECDF (F0)")
@@ -1158,9 +1142,7 @@ with tabs[1]:
         plt.close(fig_ks_mpl)
 
     st.write("")
-    # -------------------------------------------------------------
-    # Seaborn Heatmap & Decile Gains Analysis
-    # -------------------------------------------------------------
+    # Correlation heatmap and decile gains
     col_heat, col_gains = st.columns([1, 1.1])
     with col_heat:
         st.markdown("#### 🧬 Correlation & Risk Elasticity Matrix")
@@ -1226,7 +1208,7 @@ with tabs[1]:
     )
 
 
-# ================================================================== TAB 3 : Feature Importance
+# ================================================================== Tab 3: Feature Importance
 with tabs[2]:
     st.subheader("Global Explanatory Drivers & Econometric Sensitivity")
     st.caption("Unified SHAP global tree impact, permutation model sensitivity, and parametric odds-ratio coefficients.")
@@ -1294,7 +1276,7 @@ with tabs[2]:
         textfont=dict(color="#F8FAFC", size=10, family="JetBrains Mono"),
         cliponaxis=False
     ))
-    # Generous x-axis range to guarantee numbers and labels are NEVER clipped on edges
+    # Axis range
     min_b = float(min(coef_s.values))
     max_b = float(max(coef_s.values))
     fig_or.update_layout(
@@ -1312,15 +1294,12 @@ with tabs[2]:
     )
     st.plotly_chart(fig_or, use_container_width=True)
 
-# -------------------------------------------------------------
-    # 📊 Financial Risk Trading Terminal (Market Sensitivity Desk)
-    # [PRESERVED VERBATIM - DO NOT ALTER]
-    # -------------------------------------------------------------
+    # Financial Risk Trading Terminal
     st.markdown("---")
     st.markdown("### 📊 Financial Risk Trading Terminal (Market Sensitivity Desk)")
     st.caption("Live trading-terminal sensitivity curves analyzing marginal churn risk across retail customer attributes.")
 
-    # Trading Ticker Ribbon
+    # Ticker ribbon
     t1, t2, t3, t4 = st.columns(4)
     with t1:
         st.metric("⚡ PROD / CHURN", "25.3% ➔ 89.1%", "Breakout Risk > 2 Prods", delta_color="inverse")
@@ -1466,7 +1445,7 @@ with tabs[2]:
 
 
 
-# ================================================================== TAB 4 : What-If Simulator
+# ================================================================== Tab 4: What-If Simulator
 with tabs[3]:
     st.subheader("What-If Scenario Simulator & Strategic Policy Sandbox")
     st.caption("Baseline values are inherited from the sidebar customer. Adjust candidate policy levers below to simulate outcome probability changes.")
@@ -1499,10 +1478,7 @@ with tabs[3]:
         else:
             st.error(f"Adverse Impact: Probability elevated by {d:.1f} percentage points. Risk tier transitioned: {tier(p_base)} ➔ {tier(p_s)}.")
 
-# -------------------------------------------------------------
-    # ⚡ Interactive Lever Sensitivity Curve (Dynamic Stress Test)
-    # [PRESERVED VERBATIM - DO NOT ALTER]
-    # -------------------------------------------------------------
+    # Lever sensitivity curve
     st.divider()
     st.markdown("### ⚡ Interactive Lever Sensitivity Curve (Dynamic Stress Test)")
     st.caption("Stress-test churn probability by sweeping a customer attribute while holding all other scenario values constant.")
@@ -1551,7 +1527,7 @@ with tabs[3]:
 
     fig = go.Figure()
 
-    # Translucent Glowing Area under Scenario curve
+    # Scenario curve
     fig.add_scatter(
         x=grids, y=y_scen, mode="lines+markers", name="Scenario Path",
         line=dict(color="#FF3B69", width=3.5, shape="spline"),
@@ -1561,7 +1537,7 @@ with tabs[3]:
         hovertemplate="<b>Scenario</b><br>" + F.PRETTY.get(sweep_var, sweep_var) + ": %{x}<br>Churn Probability: <b>%{y:.1f}%</b><extra></extra>"
     )
 
-    # Baseline comparison path
+    # Baseline path
     fig.add_scatter(
         x=grids, y=y_base, mode="lines+markers", name="Baseline Path",
         line=dict(color="#38BDF8", width=2.5, dash="dash", shape="spline"),
@@ -1577,7 +1553,7 @@ with tabs[3]:
         annotation_font=dict(color="#F59E0B", size=11, family="monospace")
     )
 
-    # Pinned current operating points
+    # Current operating point
     curr_base_val = base[sweep_var].iloc[0]
     curr_scen_val = scen[sweep_var].iloc[0]
 
@@ -1667,7 +1643,7 @@ with tabs[3]:
         st.plotly_chart(fig_strat, use_container_width=True)
 
 
-# ================================================================== TAB 5 : Portfolio Batch Scoring
+# ================================================================== Tab 5: Portfolio Batch Scoring
 with tabs[4]:
     st.subheader("Enterprise Portfolio Batch Scoring & Capital Flight Matrix")
     st.caption("Score customer databases in real-time, segment risk tiers, and isolate systemic capital flight vulnerabilities.")
@@ -1691,7 +1667,7 @@ with tabs[4]:
             out["RiskTier"] = out["ChurnProbability"].apply(tier)
             out["ChurnFlag"] = (out["ChurnProbability"] >= thr).astype(int)
             
-            # Capital Flight Metrics
+            # Capital metrics
             high_bal_churn = out[(out["Balance"] >= 100000.0) & (out["ChurnProbability"] >= thr)]
             total_flight_capital = float(high_bal_churn["Balance"].sum())
             total_portfolio_balance = float(out["Balance"].sum())
@@ -1705,7 +1681,7 @@ with tabs[4]:
             st.write("")
             st.markdown("### 🚨 Capital Flight Risk Matrix (Account Balance vs Churn Risk)")
             
-            # Clean Executive HUD Alert Banner directly above the Matrix
+            # Alert banner
             st.markdown(f"""
             <div style="background: rgba(255, 59, 105, 0.10); border: 1px solid rgba(255, 59, 105, 0.4); border-radius: 10px; padding: 14px 20px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                 <div>
@@ -1729,8 +1705,7 @@ with tabs[4]:
             </div>
             """, unsafe_allow_html=True)
 
-            # 2D Capital Matrix Scatter Plot
-            # Micro-jitter for accounts with 0 balance for clean visual distribution
+            # Scatter plot
             out_plot = out.copy()
             zero_mask = out_plot["Balance"] == 0
             if zero_mask.sum() > 0:
@@ -1748,7 +1723,7 @@ with tabs[4]:
                 marker=dict(size=7.5, opacity=0.75, line=dict(width=0.7, color="#0B0F19"))
             )
 
-            # Highlight the Capital Flight Alert Quadrant with a clean translucent fill
+            # Alert quadrant
             max_bal_val = max(260000.0, float(out["Balance"].max()) + 10000)
             fig_mat.add_shape(
                 type="rect",
@@ -1759,7 +1734,7 @@ with tabs[4]:
                 layer="below"
             )
 
-            # High-visibility Floating HUD Box for the Alert Zone (Solid background so dots NEVER overlap text)
+            # Alert zone callout
             fig_mat.add_annotation(
                 x=max_bal_val * 0.96,
                 y=0.97,
@@ -1780,7 +1755,7 @@ with tabs[4]:
                 font=dict(color="#F8FAFC", size=11, family="JetBrains Mono")
             )
 
-            # Threshold Reference Lines
+            # Threshold lines
             fig_mat.add_vline(
                 x=100000.0, line_dash="dash", line_color="#38BDF8", line_width=1.5,
                 annotation_text="€100k Balance Gate", annotation_position="bottom right",
@@ -1806,13 +1781,12 @@ with tabs[4]:
             )
             st.plotly_chart(fig_mat, use_container_width=True)
 
-            # Composition Donut + High Risk Table
+            # Tier distribution & high-risk table
             st.write("")
             col_d1, col_d2 = st.columns([1, 2])
             with col_d1:
                 st.markdown("**Tier Capital Distribution**")
                 tier_cap = out.groupby("RiskTier")["Balance"].sum().reindex(["Low", "Medium", "High"]).fillna(0)
-                # Institutional Banking Palette: Low (Refined Teal), Medium (Warm Ochre), High (Ruby Crimson)
                 donut_colors = ["#0D9488", "#D97706", "#BE123C"]
                 fig_don = go.Figure(go.Pie(
                     labels=tier_cap.index,
@@ -1867,8 +1841,7 @@ with tabs[4]:
                 "text/csv"
             )
 
-# ================================================================== TAB 6 : Model Performance
-# [PRESERVED VERBATIM - DO NOT ALTER ANY CHARTS IN TAB 6]
+# ================================================================== Tab 6: Model Performance
 with tabs[5]:
     st.subheader("Model comparison (hold-out test set, 2,000 customers)")
     tuned = pd.DataFrame(SUMM["test_tuned_threshold"]).set_index("Model")
