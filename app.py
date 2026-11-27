@@ -1275,6 +1275,8 @@ with tabs[2]:
     col_sh, col_pe = st.columns(2)
     shap_top = pd.Series(SUMM["shap_importance"]).sort_values()[-12:]
     perm_top = pd.Series(SUMM["perm_importance"]).reindex(shap_top.index)
+    max_sh = float(shap_top.max()) if len(shap_top) > 0 else 1.0
+    max_pe = float(perm_top.max()) if len(perm_top) > 0 else 1.0
     
     with col_sh:
         fig_sh = go.Figure(go.Bar(
@@ -1284,7 +1286,8 @@ with tabs[2]:
             marker=dict(color=shap_top.values, colorscale="Teal", showscale=False),
             text=[f"{v:.2f}" for v in shap_top.values],
             textposition="outside",
-            textfont=dict(color=TEXT_LIGHT, size=10, family="JetBrains Mono")
+            textfont=dict(color="#F8FAFC", size=10.5, family="JetBrains Mono"),
+            cliponaxis=False
         ))
         fig_sh.update_layout(
             title=dict(text="Global Mean |SHAP Value| (Impact on Prediction)", font=dict(size=12.5, color=TEXT_LIGHT)),
@@ -1292,11 +1295,15 @@ with tabs[2]:
             paper_bgcolor="#0B0F19",
             plot_bgcolor="#0B0F19",
             height=440,
-            margin=dict(l=10, r=25, t=50, b=25),
-            xaxis=dict(gridcolor="#1F2937", title="Mean |SHAP|"),
+            margin=dict(l=10, r=55, t=50, b=25),
+            xaxis=dict(gridcolor="#1F2937", title="Mean |SHAP|", range=[0, max_sh * 1.22]),
             yaxis=dict(gridcolor="rgba(0,0,0,0)")
         )
-        st.plotly_chart(fig_sh, use_container_width=True, config={"displayModeBar": "hover", "displaylogo": False})
+        st.plotly_chart(
+            fig_sh,
+            use_container_width=True,
+            config={"displayModeBar": "hover", "displaylogo": False, "modeBarButtons": [["toImage"]]}
+        )
 
     with col_pe:
         fig_pe = go.Figure(go.Bar(
@@ -1306,7 +1313,8 @@ with tabs[2]:
             marker=dict(color=perm_top.values, colorscale="Purp", showscale=False),
             text=[f"{v:.3f}" for v in perm_top.values],
             textposition="outside",
-            textfont=dict(color=TEXT_LIGHT, size=10, family="JetBrains Mono")
+            textfont=dict(color="#F8FAFC", size=10.5, family="JetBrains Mono"),
+            cliponaxis=False
         ))
         fig_pe.update_layout(
             title=dict(text="Permutation Importance (Mean AUC Drop)", font=dict(size=12.5, color=TEXT_LIGHT)),
@@ -1314,11 +1322,15 @@ with tabs[2]:
             paper_bgcolor="#0B0F19",
             plot_bgcolor="#0B0F19",
             height=440,
-            margin=dict(l=10, r=25, t=50, b=25),
-            xaxis=dict(gridcolor="#1F2937", title="Δ AUC on Shuffle"),
+            margin=dict(l=10, r=60, t=50, b=25),
+            xaxis=dict(gridcolor="#1F2937", title="Δ AUC on Shuffle", range=[0, max_pe * 1.22]),
             yaxis=dict(gridcolor="rgba(0,0,0,0)")
         )
-        st.plotly_chart(fig_pe, use_container_width=True, config={"displayModeBar": "hover", "displaylogo": False})
+        st.plotly_chart(
+            fig_pe,
+            use_container_width=True,
+            config={"displayModeBar": "hover", "displaylogo": False, "modeBarButtons": [["toImage"]]}
+        )
 
     st.write("")
     st.markdown("### 🏛️ Econometric Direction of Effect (Logistic Odds Ratios: OR = exp(β))")
