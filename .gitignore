@@ -33,6 +33,7 @@ htmlcov/
 
 # Streamlit
 .streamlit/secrets.toml
+*.log
 
 # IDE & OS
 .vscode/
