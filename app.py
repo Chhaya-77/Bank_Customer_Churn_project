@@ -634,13 +634,6 @@ thr = st.sidebar.slider(
 if st.sidebar.button("Set Precision-Oriented Cutoff (≥70%)"):
     st.sidebar.info(f"Targeting ≥70% precision requires cutoff ≈ {art.get('threshold_precision', 0.70):.2f}.")
 
-st.sidebar.markdown("""
-<div class='sidebar-footer'>
-    <div><b>Engine Status:</b> <span style="color:#00F59B;">● Online</span></div>
-    <div><b>Architecture:</b> Basel III / LightGBM</div>
-    <div><b>Compliance:</b> GDPR Art. 22 · EU AI Act</div>
-</div>
-""", unsafe_allow_html=True)
 
 base = pd.DataFrame([c])
 p_base = float(score(base)[0])
@@ -1985,7 +1978,4 @@ with tabs[5]:
         )
         st.plotly_chart(cm_fig, width="stretch")
             
-    st.info(
-        "**Responsible-use note:** scores support, not replace, human judgement. Gender and geography are included as model inputs "
-        "because they carry signal, but any retention action should be reviewed for fairness and regulatory compliance (GDPR Art. 22 / EU AI Act)."
-    )
+
