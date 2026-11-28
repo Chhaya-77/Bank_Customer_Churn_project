@@ -806,7 +806,8 @@ with tabs[0]:
             fillcolor='rgba(255, 59, 105, 0.22)' if t == 'High' else 'rgba(0, 229, 255, 0.22)',
             name='Current Customer Profile',
             line=dict(color=CORAL if t == 'High' else CYAN, width=2.5),
-            marker=dict(size=6, color=CORAL if t == 'High' else CYAN)
+            marker=dict(size=6, color=CORAL if t == 'High' else CYAN),
+            hovertemplate="<b>%{theta}</b><br>👤 Customer: <b>%{r:.1f}%</b> (Percentile)<extra></extra>"
         ))
         fig_radar.add_trace(go.Scatterpolar(
             r=r_bench, theta=theta_labels,
@@ -814,22 +815,33 @@ with tabs[0]:
             fillcolor='rgba(0, 245, 155, 0.10)',
             name='Retained Population Median',
             line=dict(color=EMERALD, width=2, dash='dash'),
-            marker=dict(size=4, color=EMERALD)
+            marker=dict(size=4, color=EMERALD),
+            hovertemplate="<b>%{theta}</b><br>🎯 Retained Median: <b>%{r:.1f}%</b> (Percentile)<extra></extra>"
         ))
         fig_radar.update_layout(
             polar=dict(
                 radialaxis=dict(visible=True, range=[0, 100], ticksuffix="%", gridcolor="#1F2937", tickfont=dict(size=9, color=TEXT_MUTED)),
-                angularaxis=dict(gridcolor="#1F2937", tickfont=dict(size=10.5, color=TEXT_LIGHT, family="Plus Jakarta Sans")),
+                angularaxis=dict(gridcolor="#1F2937", tickfont=dict(size=11, color=TEXT_LIGHT, family="Plus Jakarta Sans")),
                 bgcolor="#0B0F19"
             ),
             template="plotly_dark",
             paper_bgcolor="#0B0F19",
             plot_bgcolor="#0B0F19",
-            height=320,
-            margin=dict(l=30, r=30, t=15, b=20),
+            height=360,
+            margin=dict(l=60, r=60, t=25, b=35),
+            hovermode="closest",
+            hoverlabel=dict(
+                bgcolor="#111827",
+                bordercolor="#00E5FF",
+                font=dict(color="#F8FAFC", size=12, family="Plus Jakarta Sans")
+            ),
             legend=dict(orientation="h", yanchor="bottom", y=-0.22, xanchor="center", x=0.5, font=dict(size=10.5))
         )
-        st.plotly_chart(fig_radar, use_container_width=True)
+        st.plotly_chart(
+            fig_radar,
+            use_container_width=True,
+            config={"displayModeBar": "hover", "displaylogo": False, "modeBarButtons": [["toImage"]]}
+        )
 
     # Row 3: Feature attribution
     st.write("")
