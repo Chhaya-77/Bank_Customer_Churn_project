@@ -534,7 +534,7 @@ def tier(p: float) -> str:
     return "Low" if p < LOW_T else ("Medium" if p < HIGH_T else "High")
 
 
-def local_shap(row_raw: pd.DataFrame) -> pd.Series:
+def local_shap(row_raw: pd.DataFrame):
     df_feat = F.build_features(row_raw)
     preprocessor = MODEL.named_steps["preprocessor"]
     X_trans = preprocessor.transform(df_feat)
@@ -545,7 +545,14 @@ def local_shap(row_raw: pd.DataFrame) -> pd.Series:
     elif isinstance(sv, np.ndarray):
         sv = sv[0] if sv.ndim == 2 else sv
     meta_names = META.get("transformed_feature_names", list(F.PRETTY.keys()))
-    return pd.Series(sv, index=meta_names[:len(sv)])
+    
+    ev = expl.expected_value
+    if isinstance(ev, (list, np.ndarray)):
+        ev = float(ev[1] if len(ev) > 1 else ev[0])
+    else:
+        ev = float(ev)
+        
+    return pd.Series(sv, index=meta_names[:len(sv)]), ev
 
 
 def gauge(p: float, thr_val: float, title="Churn Probability") -> go.Figure:
@@ -625,14 +632,31 @@ c["HasCrCard"] = int(st.sidebar.toggle("Has Credit Card Active", True))
 c["IsActiveMember"] = int(st.sidebar.toggle("Active Digital / Branch Member", True))
 
 st.sidebar.markdown("<div class='sidebar-section-hdr'>🎚️ Decision Boundary Controls</div>", unsafe_allow_html=True)
+prec_cutoff = float(art.get("threshold_precision", 0.70))
+f1_cutoff = float(THR)
+
+if "cutoff_val" not in st.session_state:
+    st.session_state["cutoff_val"] = f1_cutoff
+
+col_btn1, col_btn2 = st.sidebar.columns(2)
+with col_btn1:
+    if st.button("F1-Optimal", use_container_width=True, help=f"Reset to F1-optimal cutoff ({f1_cutoff:.2f})"):
+        st.session_state["cutoff_val"] = f1_cutoff
+        st.rerun()
+with col_btn2:
+    if st.button("High-Precision", use_container_width=True, help=f"Set cutoff targeting ≥70% precision ({prec_cutoff:.2f})"):
+        st.session_state["cutoff_val"] = prec_cutoff
+        st.rerun()
+
 thr = st.sidebar.slider(
     "Decision Cutoff Threshold (τ)",
-    0.10, 0.80, float(THR), 0.01,
-    help=f"Cross-validated F1-optimal threshold = {THR:.2f}. "
-         f"Lowering increases recall (captures more churners); raising minimizes false alarms."
+    0.10, 0.80,
+    value=st.session_state["cutoff_val"],
+    step=0.01,
+    help=f"Operational classification cutoff. Current: {st.session_state['cutoff_val']:.2f}. "
+         f"Lowering increases recall (captures more churners); raising increases precision (minimizes false alarms)."
 )
-if st.sidebar.button("Set Precision-Oriented Cutoff (≥70%)"):
-    st.sidebar.info(f"Targeting ≥70% precision requires cutoff ≈ {art.get('threshold_precision', 0.70):.2f}.")
+st.session_state["cutoff_val"] = thr
 
 
 base = pd.DataFrame([c])
@@ -649,7 +673,7 @@ st.markdown(f"""
             <span class="status-pill-live">● PRODUCTION READY</span>
         </div>
         <div class="hero-subtitle-box">
-            Enterprise ML (<b>{art['model_name']}</b>) · 10,000 Retail Accounts · Basel III Risk Desk
+            Enterprise ML (<b>{art['model_name']}</b>) · 10,000 Retail Accounts · Retail Portfolio Risk Desk
         </div>
     </div>
     <div class="hero-chips-grid">
@@ -724,8 +748,9 @@ with tabs[0]:
         ltv_est = c["Balance"] * 0.08 + (c["EstimatedSalary"] * 0.04) + 1200.0
         retention_budget = ltv_est * p_base * 0.12
         f1, f2 = st.columns(2)
-        f1.metric("Customer Lifetime Value (LTV)", f"€{ltv_est:,.0f}", "Deposit Value at Risk")
-        f2.metric("Max Retention Allowance", f"€{retention_budget:,.0f}", "Budget Cap @ 8.3x ROI Target", delta_color="normal")
+        f1.metric("Customer Lifetime Value (LTV)", f"€{ltv_est:,.0f}", "Indicative 3-Yr Value")
+        f2.metric("Max Retention Allowance", f"€{retention_budget:,.0f}", "Budget Cap @ 8.3x ROI")
+        st.caption("ℹ️ *Indicative scenario modeling: Assumes 3-year horizon, ~2.5% Net Interest Margin (NIM), and ~4% salary fee yield. Cap based on 12% expected-loss budget.*")
 
         head, tips = action_for(p_base, c)
         callout_cls = "ds-callout-risk" if t == "High" else ("ds-callout" if t == "Medium" else "ds-callout-safe")
@@ -744,29 +769,37 @@ with tabs[0]:
     with r2_col1:
         st.markdown("#### 💧 Portfolio Risk Decomposition Waterfall (Attribute Walk)")
         try:
-            sv_tab1 = local_shap(base)
+            sv_tab1, ev_val = local_shap(base)
             top_sv_tab1 = sv_tab1.reindex(sv_tab1.abs().sort_values(ascending=False).index)[:6]
+            
+            all_sum = float(sv_tab1.sum())
+            top_sum = float(top_sv_tab1.sum())
+            other_sum = all_sum - top_sum
+            
+            final_log_odds = ev_val + all_sum
+            final_prob = 1.0 / (1.0 + np.exp(-final_log_odds))
+            base_prob = 1.0 / (1.0 + np.exp(-ev_val))
+            
             wf_labels = [F.PRETTY.get(i, i) for i in top_sv_tab1.index]
-            wf_vals = top_sv_tab1.values
-
-            p_base_pct = p_base * 100
-            p_prior_pct = PORT_BASE_CHURN * 100
-            sum_shap = np.sum(np.abs(wf_vals))
-            scaled_contributions = (wf_vals / max(sum_shap, 1e-5)) * (p_base_pct - p_prior_pct)
-
-            wf_x = ["Base (20.4%)"] + wf_labels + ["Net Risk"]
-            wf_y = [p_prior_pct] + list(scaled_contributions) + [p_base_pct]
-            wf_measure = ["relative"] + ["relative"] * len(wf_labels) + ["total"]
-
+            wf_vals = list(top_sv_tab1.values)
+            
+            if abs(other_sum) > 1e-4:
+                wf_labels.append("Other Features (Net)")
+                wf_vals.append(other_sum)
+            
+            wf_x = [f"Base Value ({base_prob:.1%})"] + wf_labels + [f"Net Score ({final_prob:.1%})"]
+            wf_y = [ev_val] + wf_vals + [final_log_odds]
+            wf_measure = ["relative"] + ["relative"] * len(wf_vals) + ["total"]
+            
             fig_wf = go.Figure(go.Waterfall(
-                name="Risk Bridge",
+                name="SHAP Bridge",
                 orientation="v",
                 measure=wf_measure,
                 x=wf_x,
                 textposition="outside",
-                text=[f"{v:+.1f}%" if m == "relative" and idx > 0 else f"{v:.1f}%" for idx, (v, m) in enumerate(zip(wf_y, wf_measure))],
+                text=[f"{ev_val:+.2f}"] + [f"{v:+.2f}" for v in wf_vals] + [f"{final_log_odds:+.2f}"],
                 textfont=dict(color="#F8FAFC", size=10, family="JetBrains Mono"),
-                y=[p_prior_pct] + list(scaled_contributions) + [0],
+                y=[ev_val] + wf_vals + [0],
                 connector={"line": {"color": "rgba(255, 255, 255, 0.25)", "dash": "dot"}},
                 decreasing={"marker": {"color": "#00D284"}},
                 increasing={"marker": {"color": "#FF3B69"}},
@@ -776,13 +809,16 @@ with tabs[0]:
                 template="plotly_dark",
                 paper_bgcolor="#0B0F19",
                 plot_bgcolor="#0B0F19",
-                height=320,
-                margin=dict(l=10, r=10, t=20, b=20),
-                xaxis=dict(tickangle=-30, tickfont=dict(size=9.5, color="#cbd5e1")),
-                yaxis=dict(title="Probability Impact (%)", gridcolor="#1F2937", ticksuffix="%")
+                height=330,
+                margin=dict(l=10, r=10, t=25, b=25),
+                xaxis=dict(tickangle=-25, tickfont=dict(size=9.5, color="#cbd5e1")),
+                yaxis=dict(title="Marginal Log-Odds Impact (f(x))", gridcolor="#1F2937")
             )
             st.plotly_chart(fig_wf, use_container_width=True)
-            st.caption("Deconstructing customer attribute deltas stepping from base rate to net predicted churn risk.")
+            st.caption(
+                f"Mathematically exact TreeSHAP waterfall: Expected Base E[f(X)] = {ev_val:+.2f} ({base_prob:.1%} base probability) "
+                f"+ Unscaled Feature Contributions = Net Model Output {final_log_odds:+.2f} ({final_prob:.1%} predicted churn risk)."
+            )
         except Exception as e:
             st.info(f"Waterfall explanation rendering: {e}")
 
@@ -847,7 +883,7 @@ with tabs[0]:
     st.write("")
     st.markdown("#### 🔍 Individual Risk Drivers & Feature Attribution")
     try:
-        sv = local_shap(base)
+        sv, _ = local_shap(base)
         top_sv = sv.reindex(sv.abs().sort_values(ascending=False).index)[:8][::-1]
         labels = [F.PRETTY.get(i, i) for i in top_sv.index]
         vals = top_sv.values
@@ -883,9 +919,13 @@ with tabs[1]:
     st.markdown("### 🏛️ Executive Portfolio Risk Intelligence & Scorecard Validation")
     st.caption("Comprehensive risk analytics suite evaluating balance-sheet capital exposure and model discrimination.")
     
+    # Explicit alignment on unique CustomerId (prevents positional index mismatch)
+    df_pbi = RAW_DATA.merge(PORT[["CustomerId", "p_churn"]], on="CustomerId", how="inner")
+    df_pbi["RiskTier"] = df_pbi["p_churn"].apply(tier)
+
     # KPI Ribbon
-    total_port_bal = float(RAW_DATA["Balance"].sum())
-    flight_risk_bal = float(RAW_DATA.loc[PORT["p_churn"] >= thr, "Balance"].sum())
+    total_port_bal = float(df_pbi["Balance"].sum())
+    flight_risk_bal = float(df_pbi.loc[df_pbi["p_churn"] >= thr, "Balance"].sum())
     top_decile_lift = SUMM["deciles"][0]["lift"]
     
     kpi_c1, kpi_c2, kpi_c3, kpi_c4 = st.columns(4)
@@ -900,9 +940,9 @@ with tabs[1]:
     with kpi_c2:
         st.markdown(f"""
         <div class='exec-kpi-card' style='border-left: 5px solid #FF3B69;'>
-            <div class='exec-kpi-card-title'>Basel III At-Risk Capital</div>
+            <div class='exec-kpi-card-title'>High-Risk Deposit Volume</div>
             <div class='exec-kpi-card-value'>€{flight_risk_bal/1e6:.1f}M</div>
-            <div class='exec-kpi-card-sub'><span class='exec-badge-bad'>{(flight_risk_bal/total_port_bal)*100:.1f}% Total Deposits</span> · Flight Threat</div>
+            <div class='exec-kpi-card-sub'><span class='exec-badge-bad'>{(flight_risk_bal/total_port_bal)*100:.1f}% Total Deposits</span> · Flight Threat (p ≥ {thr:.2f})</div>
         </div>
         """, unsafe_allow_html=True)
     with kpi_c3:
@@ -935,10 +975,6 @@ with tabs[1]:
                 ["🌍 Country Dimension (France, Germany, Spain)", "📦 Product Dimension (1 to 4 Products)"],
                 label_visibility="collapsed"
             )
-
-        df_pbi = RAW_DATA.copy()
-        df_pbi["p_churn"] = PORT["p_churn"]
-        df_pbi["RiskTier"] = df_pbi["p_churn"].apply(tier)
 
         if "Country" in geo_view_mode:
             dim_order = ["France", "Germany", "Spain"]
@@ -1044,45 +1080,45 @@ with tabs[1]:
         st.caption("Direct exposure comparison: Total deposit capital (blue) alongside high-risk capital at stake (crimson) with mean churn probability.")
 
     with c_pipe:
-        st.markdown("#### 🔻 Customer Risk Lifecycle & Attrition Pipeline")
+        st.markdown("#### 📊 Portfolio Risk Segmentation & Cohort Exposure")
         
-        pipe_stages = [
-            "1. Total Accounts",
-            "2. Active Digital/Branch",
-            "3. Stable Retained Base",
-            "4. Flagged Churn Risk",
-            "5. Critical Capital Flight"
+        cohort_labels = [
+            "Total Portfolio Base",
+            "Digitally Active Cohort",
+            "Stable Retention Cohort",
+            "High-Risk Churn Cohort",
+            "Critical High-Balance Risk"
         ]
-        pipe_counts = [
+        cohort_counts = [
             len(df_pbi),
             int((df_pbi["IsActiveMember"] == 1).sum()),
             int((df_pbi["RiskTier"] != "High").sum()),
             int((df_pbi["p_churn"] >= thr).sum()),
             int(((df_pbi["Balance"] >= 100000.0) & (df_pbi["p_churn"] >= thr)).sum())
         ]
-        pipe_bals = [
+        cohort_bals = [
             float(df_pbi["Balance"].sum()),
             float(df_pbi.loc[df_pbi["IsActiveMember"] == 1, "Balance"].sum()),
             float(df_pbi.loc[df_pbi["RiskTier"] != "High", "Balance"].sum()),
             float(df_pbi.loc[df_pbi["p_churn"] >= thr, "Balance"].sum()),
             float(df_pbi.loc[(df_pbi["Balance"] >= 100000.0) & (df_pbi["p_churn"] >= thr), "Balance"].sum())
         ]
-        pipe_colors = ["#0284C7", "#0ea5e9", "#0D9488", "#D97706", "#BE123C"]
+        cohort_colors = ["#0284C7", "#0ea5e9", "#0D9488", "#D97706", "#BE123C"]
         
-        # Pipeline visual
+        # Cohort visual
         fig_pipe = go.Figure()
         fig_pipe.add_trace(go.Bar(
-            y=pipe_stages[::-1],
-            x=pipe_counts[::-1],
+            y=cohort_labels[::-1],
+            x=cohort_counts[::-1],
             orientation="h",
             marker=dict(
-                color=pipe_colors[::-1],
+                color=cohort_colors[::-1],
                 line=dict(color="#0B0F19", width=1.5),
                 cornerradius=4
             ),
             text=[
                 f"<b>{cnt:,}</b> ({cnt/len(df_pbi):.0%}) · €{bal/1e6:.1f}M"
-                for cnt, bal in zip(pipe_counts[::-1], pipe_bals[::-1])
+                for cnt, bal in zip(cohort_counts[::-1], cohort_bals[::-1])
             ],
             textposition="outside",
             textfont=dict(color="#F8FAFC", size=10.5, family="JetBrains Mono"),
@@ -1099,7 +1135,7 @@ with tabs[1]:
             xaxis=dict(
                 title=dict(text="Number of Accounts", font=dict(color="#94A3B8", size=10.5)),
                 gridcolor="#1F2937",
-                range=[0, max(pipe_counts) * 1.35]
+                range=[0, max(cohort_counts) * 1.35]
             ),
             yaxis=dict(
                 gridcolor="rgba(0,0,0,0)",
@@ -1107,7 +1143,7 @@ with tabs[1]:
             )
         )
         st.plotly_chart(fig_pipe, use_container_width=True)
-        st.caption("Tracing customer lifecycle progression: account volumes, deposit capital (€M), and retention conversion share.")
+        st.caption("Categorical cohort analysis: comparing independent portfolio subsets across engagement, risk tiers, and high-balance liquidity exposures (non-sequential).")
 
     st.write("")
     # Matrix heatmap
@@ -1682,7 +1718,8 @@ with tabs[3]:
     st.caption("Quantitative projection across 2,000 hold-out test clients: evaluating churners preserved and estimated retained deposits.")
     
     sd = pd.DataFrame(SUMM["scenarios"])
-    sd["Est. Deposits Preserved (€)"] = sd["Expected churners avoided"] * 76000.0
+    mean_port_bal = float(RAW_DATA["Balance"].mean())
+    sd["Est. Deposits Preserved (€)"] = sd["Expected churners avoided"] * mean_port_bal
     
     c_tab, c_chart = st.columns([1.1, 1.2])
     with c_tab:
@@ -1697,6 +1734,7 @@ with tabs[3]:
             use_container_width=True,
             hide_index=True
         )
+        st.caption(f"ℹ️ *Indicative estimate: Deposits preserved is modeled assuming the portfolio mean customer balance (€{mean_port_bal:,.0f}) per avoided churner.*")
     with c_chart:
         fig_strat = go.Figure(go.Bar(
             x=sd["Expected churners avoided"],
@@ -1724,24 +1762,96 @@ with tabs[4]:
     st.subheader("Enterprise Portfolio Batch Scoring & Capital Flight Matrix")
     st.caption("Score customer databases in real-time, segment risk tiers, and isolate systemic capital flight vulnerabilities.")
     
-    up = st.file_uploader("Upload Customer Database CSV File", type="csv")
-    if up is None and st.toggle("Use Bundled European_Bank.csv Sample (First 500 Records)", True):
-        up = ROOT / "European_Bank.csv"
-        df_in = pd.read_csv(up).head(500)
-    elif up is not None:
-        df_in = pd.read_csv(up)
-    else:
-        df_in = None
+    up = st.file_uploader("Upload Customer Database CSV File", type=["csv"])
+    use_sample = st.toggle("Use Bundled European_Bank.csv Sample (First 500 Records)", value=(up is None))
+    
+    df_raw_in = None
+    if up is not None:
+        try:
+            df_raw_in = pd.read_csv(up)
+            if df_raw_in.empty:
+                st.error("Uploaded CSV file is empty. Please provide a valid customer dataset.")
+                df_raw_in = None
+        except Exception as e:
+            st.error(f"Failed to parse uploaded CSV file: {e}")
+            df_raw_in = None
+    elif use_sample:
+        try:
+            df_raw_in = pd.read_csv(ROOT / "European_Bank.csv").head(500)
+        except Exception as e:
+            st.error(f"Failed to load bundled sample: {e}")
+            df_raw_in = None
+
+    if df_raw_in is not None:
+        # Multi-stage validation pipeline
+        val_errors = []
+        val_warnings = []
         
-    if df_in is not None:
-        missing = [col for col in F.RAW_FEATURES if col not in df_in.columns]
-        if missing:
-            st.error(f"Missing required schema columns: {missing}")
+        # 1. Schema check
+        missing_cols = [col for col in F.RAW_FEATURES if col not in df_raw_in.columns]
+        if missing_cols:
+            val_errors.append(f"Missing required schema columns: {', '.join(missing_cols)}")
+        
+        if val_errors:
+            for err in val_errors:
+                st.error(f"❌ {err}")
         else:
-            out = df_in.copy()
-            out["ChurnProbability"] = score(df_in)
-            out["RiskTier"] = out["ChurnProbability"].apply(tier)
-            out["ChurnFlag"] = (out["ChurnProbability"] >= thr).astype(int)
+            df_in = df_raw_in.copy()
+            
+            # 2. Missing values audit & safe imputation
+            null_counts = df_in[F.RAW_FEATURES].isnull().sum()
+            total_nulls = int(null_counts.sum())
+            if total_nulls > 0:
+                cols_with_null = null_counts[null_counts > 0].to_dict()
+                val_warnings.append(f"Detected {total_nulls} missing values in: {cols_with_null}. Imputing defaults.")
+                for c_null, cnt in cols_with_null.items():
+                    if c_null in ["Geography", "Gender"]:
+                        df_in[c_null] = df_in[c_null].fillna("Unknown")
+                    else:
+                        df_in[c_null] = pd.to_numeric(df_in[c_null], errors="coerce").fillna(0)
+
+            # 3. Numeric type casting & range validation
+            numeric_cols = ["CreditScore", "Age", "Tenure", "Balance", "NumOfProducts", "EstimatedSalary"]
+            for ncol in numeric_cols:
+                df_in[ncol] = pd.to_numeric(df_in[ncol], errors="coerce")
+                n_invalid = int(df_in[ncol].isna().sum())
+                if n_invalid > 0:
+                    val_warnings.append(f"Column '{ncol}' contained {n_invalid} non-numeric entries coerced to 0.")
+                    df_in[ncol] = df_in[ncol].fillna(0)
+            
+            # Range checks
+            inv_age = ((df_in["Age"] < 18) | (df_in["Age"] > 100)).sum()
+            inv_cs = ((df_in["CreditScore"] < 300) | (df_in["CreditScore"] > 850)).sum()
+            inv_prods = ((df_in["NumOfProducts"] < 1) | (df_in["NumOfProducts"] > 4)).sum()
+            inv_bal = (df_in["Balance"] < 0).sum()
+            inv_sal = (df_in["EstimatedSalary"] < 0).sum()
+            
+            range_issues = []
+            if inv_age > 0: range_issues.append(f"{inv_age} Age records outside [18, 100]")
+            if inv_cs > 0: range_issues.append(f"{inv_cs} CreditScore records outside [300, 850]")
+            if inv_prods > 0: range_issues.append(f"{inv_prods} NumOfProducts records outside [1, 4]")
+            if inv_bal > 0: range_issues.append(f"{inv_bal} negative Balance records")
+            if inv_sal > 0: range_issues.append(f"{inv_sal} negative EstimatedSalary records")
+            
+            if range_issues:
+                val_warnings.append(f"Range boundary warnings: {'; '.join(range_issues)}")
+
+            # Display validation summary
+            if not val_warnings:
+                st.success("✅ **Data Integrity Audit Passed:** All 11 schema attributes verified · 0 missing values · 0 range violations.")
+            else:
+                for w in val_warnings:
+                    st.warning(f"⚠️ {w}")
+            
+            # 4. Safe batch prediction execution
+            try:
+                out = df_in.copy()
+                out["ChurnProbability"] = score(df_in)
+                out["RiskTier"] = out["ChurnProbability"].apply(tier)
+                out["ChurnFlag"] = (out["ChurnProbability"] >= thr).astype(int)
+            except Exception as e:
+                st.error(f"❌ Batch prediction failure: {e}. Please inspect feature distributions.")
+                st.stop()
             
             # Capital metrics
             high_bal_churn = out[(out["Balance"] >= 100000.0) & (out["ChurnProbability"] >= thr)]
